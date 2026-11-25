@@ -1,4 +1,43 @@
-@urlBase = http://localhost:5080
+@urlBase = http://localhost:5080/users
 
+### list users
 GET {{urlBase}}/
 Accept: application/json
+
+### get user id
+GET {{urlBase}}/400b658c-aebd-4a2f-a9d5-9bcf2880e366
+Accept: application/json
+
+### create user
+POST {{urlBase}}/
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Ivan",
+  "age": 25
+}
+
+### full update existing user
+PUT {{urlBase}}/
+Content-Type: application/json
+Accept: application/json
+
+{
+  "id": "400b658c-aebd-4a2f-a9d5-9bcf2880e366",
+  "name": "Vanya",
+  "age": 30
+}
+
+### update name for existing name
+PATCH {{urlBase}}/
+Content-Type: application/json
+Accept: application/json
+
+{
+  "id": "400b658c-aebd-4a2f-a9d5-9bcf2880e366",
+  "name": "Ivan"
+}
+
+### delete existing user
+DELETE {{urlBase}}/400b658c-aebd-4a2f-a9d5-9bcf2880e366

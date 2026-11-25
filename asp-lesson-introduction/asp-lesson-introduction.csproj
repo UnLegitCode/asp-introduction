@@ -9,5 +9,23 @@
 
     <ItemGroup>
       <_ContentIncludedByDefault Remove="Pages\Hello.cshtml" />
+      <_ContentIncludedByDefault Remove="wwwroot\index.html" />
+      <_ContentIncludedByDefault Remove="wwwroot\scripts\index.js" />
+      <_ContentIncludedByDefault Remove="wwwroot\styles\index.css" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Content Update="resources\scripts\index.js">
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </Content>
+      <Content Update="resources\styles\index.css">
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </Content>
+      <Content Update="resources\main.html">
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </Content>
     </ItemGroup>
 </Project>
