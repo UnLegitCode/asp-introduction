@@ -1,0 +1,11 @@
+[Trace] asp_lesson_introduction.Repositories.InMemoryProductRepository: Called FindAll
+[Information] asp-lesson-introduction: Product list: []
+[Debug] Microsoft.Extensions.Hosting.Internal.Host: Hosting starting
+[Information] Microsoft.Hosting.Lifetime: Now listening on: http://localhost:5080
+[Information] Microsoft.Hosting.Lifetime: Application started. Press Ctrl+C to shut down.
+[Information] Microsoft.Hosting.Lifetime: Hosting environment: Development
+[Information] Microsoft.Hosting.Lifetime: Content root path: C:\Users\Максим\RiderProjects\asp-introduction\asp-lesson-introduction
+[Debug] Microsoft.Extensions.Hosting.Internal.Host: Hosting started
+[Information] Microsoft.Hosting.Lifetime: Application is shutting down...
+[Debug] Microsoft.Extensions.Hosting.Internal.Host: Hosting stopping
+[Debug] Microsoft.Extensions.Hosting.Internal.Host: Hosting stopped

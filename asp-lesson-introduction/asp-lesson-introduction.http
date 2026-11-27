@@ -1,4 +1,15 @@
 @urlBase = http://localhost:5080
 
-GET {{urlBase}}/
+### create product
+POST {{urlBase}}/products
+Content-Type: application/json
+Accept: application/json
+
+{
+  "Name": "",
+  "Price": -100
+}
+
+### delete product
+DELETE {{urlBase}}/products/2
 Accept: application/json
