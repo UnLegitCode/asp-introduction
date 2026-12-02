@@ -1,4 +1,19 @@
 @urlBase = http://localhost:5080
 
-GET {{urlBase}}/
+### list products
+GET {{urlBase}}/products
 Accept: application/json
+
+### get product by id
+GET {{urlBase}}/products/3
+Accept: application/json
+
+### get product by id
+POST {{urlBase}}/products
+Content-Type: application/json
+Accept: application/json
+
+{
+  "Name": "Book",
+  "Price": 1000
+}

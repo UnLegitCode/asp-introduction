@@ -2,7 +2,7 @@
 
 public interface ICacheStrategy
 {
-    Task<T> GetOrCreatAsync<T>(string key, Func<Task<T>> factory);
+    Task<T> GetOrCreateAsync<T>(string key, Func<CancellationToken, ValueTask<T>> factory, CancellationToken ct);
     
-    Task InvalidateAsync(string key);
+    Task InvalidateAsync(string key, CancellationToken ct);
 }

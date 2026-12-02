@@ -6,17 +6,17 @@ namespace asp_lesson_introduction.Repositories;
 
 public class EfProductRepository(AppDbContext context) : IProductRepository
 {
-    public async Task<List<Product>> FindAll() => await context.Products.ToListAsync();
+    public async Task<List<Product>> FindAll(CancellationToken ct) => await context.Products.ToListAsync(ct);
 
-    public async Task<Product?> FindById(int id)
+    public async Task<Product?> FindById(int id, CancellationToken ct)
     {
-        return await context.Products.Where(product => product.Id == id).FirstOrDefaultAsync();
+        return await context.Products.Where(product => product.Id == id).FirstOrDefaultAsync(ct);
     }
 
-    public async Task<Product> Add(Product product)
+    public async Task<Product> Add(Product product, CancellationToken ct)
     {
-        await context.Products.AddAsync(product);
-        await context.SaveChangesAsync();
+        await context.Products.AddAsync(product, ct);
+        await context.SaveChangesAsync(ct);
         
         return product;
     }
