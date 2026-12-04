@@ -17,8 +17,6 @@ public class MemoryCacheStrategy(IMemoryCache cache, ILogger<MemoryCacheStrategy
         
         var newValue = await factory(ct);
         
-        cache.Set(key, newValue, TimeSpan.FromSeconds(30));
-        
         return newValue;
     }
 
