@@ -20,12 +20,29 @@ public class EfBookRepository(AppDbContext context) : IBookRepository
             .ToListAsync(ct);
     }
 
-    public async Task<Book> Save(Book book, CancellationToken ct)
+    public async Task<Book> Insert(Book book, CancellationToken ct)
     { 
         await context.Books.AddAsync(book, ct);
         await context.SaveChangesAsync(ct);
         
+        context.Update(book);
+        
         return book;
+    }
+
+    public async Task<Book?> Update(Book book, CancellationToken ct)
+    {
+        try
+        {
+            context.Books.Update(book);
+            await context.SaveChangesAsync(ct);
+
+            return book;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return null;
+        }
     }
 
     public async Task DeleteById(int id, CancellationToken ct)

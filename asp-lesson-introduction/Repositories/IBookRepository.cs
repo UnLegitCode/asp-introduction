@@ -10,7 +10,9 @@ public interface IBookRepository
     
     Task<List<Book>> FindByAuthor(string author, CancellationToken ct);
     
-    Task<Book> Save(Book book, CancellationToken ct);
+    Task<Book> Insert(Book book, CancellationToken ct);
+    
+    Task<Book?> Update(Book book, CancellationToken ct);
     
     Task DeleteById(int id, CancellationToken ct);
 }
