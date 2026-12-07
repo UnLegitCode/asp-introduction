@@ -1,0 +1,41 @@
+﻿using asp_lesson_introduction.Db;
+using asp_lesson_introduction.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace asp_lesson_introduction.Repositories;
+
+public class EfBookRepository(AppDbContext context) : IBookRepository
+{
+    public async Task<List<Book>> FindAll(CancellationToken ct) => await context.Books.AsNoTracking().ToListAsync(ct);
+
+    public async Task<Book?> FindById(int id, CancellationToken ct)
+    {
+        return await context.Books.AsNoTracking().FirstOrDefaultAsync(b => b.Id == id, ct);
+    }
+
+    public async Task<List<Book>> FindByAuthor(string author, CancellationToken ct)
+    {
+        return await context.Books.AsNoTracking()
+            .Where(book => book.Author == author)
+            .ToListAsync(ct);
+    }
+
+    public async Task<Book> Save(Book book, CancellationToken ct)
+    { 
+        await context.Books.AddAsync(book, ct);
+        await context.SaveChangesAsync(ct);
+        
+        return book;
+    }
+
+    public async Task DeleteById(int id, CancellationToken ct)
+    {
+        var book = await FindById(id, ct);
+
+        if (book is not null)
+        {
+            context.Books.Remove(book);
+            await context.SaveChangesAsync(ct);
+        }
+    }
+}
