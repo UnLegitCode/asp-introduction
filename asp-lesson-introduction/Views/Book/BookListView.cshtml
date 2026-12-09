@@ -1,21 +1,46 @@
-﻿@model List<asp_lesson_introduction.Dtos.BookDto>
+﻿@model asp_lesson_introduction.ViewModels.BookListViewModel
+
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 
 <h2>Список книг:</h2>
+
+<form asp-action="Index" asp-route-author="@Model.Author" method="get">
+    <div>
+        <label asp-for="Author">Поиск по автору</label>
+        <input asp-for="Author" />
+    </div>
+    
+    <button type="submit">Найти</button>
+</form>
+
 <table border="1px">
     <thead>
     <tr>
         <td>ID</td>
         <td>Название</td>
         <td>Автор</td>
+        <td>Действия</td>
     </tr>
     </thead>
     <tbody>
-    @foreach (var book in Model)
+    @foreach (var book in Model.Books)
     {
         <tr>
             <td>@book.Id</td>
-            <td>@book.Title</td>
+            <td>
+                <a asp-action="Details" asp-route-id="@book.Id">@book.Title</a>
+            </td>
             <td>@book.Author</td>
+            <td>
+                <button>
+                    <a asp-action="EditPage" asp-route-id="@book.Id">Редактировать</a>
+                </button>
+                <form asp-action="Delete" asp-route-id="@book.Id" method="post" style="display: inline">
+                    <button type="submit">
+                        Удалить
+                    </button>
+                </form>
+            </td>
         </tr>
     }
     </tbody>

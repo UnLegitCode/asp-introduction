@@ -16,7 +16,7 @@ public class EfBookRepository(AppDbContext context) : IBookRepository
     public async Task<List<Book>> FindByAuthor(string author, CancellationToken ct)
     {
         return await context.Books.AsNoTracking()
-            .Where(book => book.Author == author)
+            .Where(book => EF.Functions.ILike(book.Author, $"%{author.Trim()}%"))
             .ToListAsync(ct);
     }
 

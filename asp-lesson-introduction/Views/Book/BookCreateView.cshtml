@@ -1,0 +1,32 @@
+﻿@model asp_lesson_introduction.Dtos.BookCreateDto
+
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Создание книги";
+}
+
+<h1>Создание новой книги</h1>
+
+<form asp-controller="Book" asp-action="Create" method="post">
+    <div>
+        <label asp-for="Title">
+            Название
+        </label>
+        
+        <input asp-for="Title" />
+    </div>
+    
+    <div>
+        <label asp-for="Author">
+            Автор
+        </label>
+        
+        <input asp-for="Author" />
+    </div>
+    
+    <button type="submit">Создать</button>
+    <button type="button">
+        <a asp-action="Index">Отмена</a>
+    </button>
+</form>

@@ -1,4 +1,6 @@
-﻿using asp_lesson_introduction.Services;
+﻿using asp_lesson_introduction.Dtos;
+using asp_lesson_introduction.Services;
+using asp_lesson_introduction.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
 namespace asp_lesson_introduction.Controllers;
@@ -7,11 +9,20 @@ namespace asp_lesson_introduction.Controllers;
 public class BookController(IBookService service) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(CancellationToken ct)
+    public async Task<IActionResult> Index([FromQuery] string? author, CancellationToken ct)
     {
-        var books = await service.ListBooks(ct);
+        List<BookDto> books;
         
-        return View("BookListView", books);
+        if (author is null)
+        {
+            books = await service.ListBooks(ct);
+        }
+        else
+        { 
+            books = await service.ListAuthorBooks(author, ct);
+        }
+
+        return View("BookListView", new BookListViewModel(books, author));
     }
 
     [HttpGet("{id:int}")]
@@ -27,5 +38,70 @@ public class BookController(IBookService service) : Controller
         {
             return NotFound();
         }
+    }
+
+    [HttpGet("create")]
+    public IActionResult CreatePage()
+    {
+        return View("BookCreateView", new BookCreateDto(string.Empty, string.Empty));
+    }
+
+    [HttpPost("create")]
+    public async Task<IActionResult> Create([FromForm] BookCreateDto dto, CancellationToken ct)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View("BookCreateView", dto);
+        }
+        
+        var book = await service.CreateBook(dto, ct);
+
+        return RedirectToAction(nameof(Index), ct);
+    }
+    
+    [HttpGet("{id:int}/edit")]
+    public async Task<IActionResult> EditPage([FromRoute] int id, CancellationToken ct)
+    {
+        try
+        {
+            var book = await service.GetBookById(id, ct);
+            
+            return View("BookEditView", book);
+        } catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+    }
+
+    [HttpPost("{id:int}/edit")]
+    public async Task<IActionResult> Edit([FromRoute] int id, [FromForm] BookDto dto, CancellationToken ct)
+    {
+        if (id != dto.Id)
+        {
+            return BadRequest();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View("BookEditView", dto);
+        }
+
+        try
+        {
+            var book = await service.UpdateBook(dto, ct);
+            
+            return RedirectToAction(nameof(Index), ct);
+        } catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+    }
+
+    [HttpPost("{id:int}/delete")]
+    public async Task<IActionResult> Delete([FromRoute] int id, CancellationToken ct)
+    {
+        await service.DeleteBook(id, ct);
+        
+        return RedirectToAction(nameof(Index), ct);
     }
 }
