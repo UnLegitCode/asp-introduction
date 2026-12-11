@@ -1,10 +1,11 @@
 ﻿using asp_lesson_introduction.Dtos;
 using asp_lesson_introduction.Mappers;
 using asp_lesson_introduction.Repositories;
+using Microsoft.Extensions.Caching.Hybrid;
 
 namespace asp_lesson_introduction.Services;
 
-public class BookService(IBookRepository repository) : IBookService
+public class BookService(IBookRepository repository, HybridCache cache) : IBookService
 {
     public async Task<List<BookDto>> ListBooks(CancellationToken ct)
     {
