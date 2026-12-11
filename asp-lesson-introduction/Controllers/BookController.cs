@@ -2,6 +2,7 @@
 using asp_lesson_introduction.Services;
 using asp_lesson_introduction.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace asp_lesson_introduction.Controllers;
 
@@ -9,6 +10,7 @@ namespace asp_lesson_introduction.Controllers;
 public class BookController(IBookService service) : Controller
 {
     [HttpGet]
+    [OutputCache(PolicyName = Keys.BookListHtmlPolicy)]
     public async Task<IActionResult> Index([FromQuery] string? author, CancellationToken ct)
     {
         List<BookDto> books;
@@ -26,6 +28,7 @@ public class BookController(IBookService service) : Controller
     }
 
     [HttpGet("{id:int}")]
+    [OutputCache(PolicyName = Keys.BookHtmlPolicy)]
     public async Task<IActionResult> Details([FromRoute] int id, CancellationToken ct)
     {
         try

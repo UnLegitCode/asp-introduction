@@ -1,6 +1,7 @@
 ﻿using asp_lesson_introduction.Dtos;
 using asp_lesson_introduction.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace asp_lesson_introduction.Controllers;
 
@@ -9,6 +10,7 @@ namespace asp_lesson_introduction.Controllers;
 public class BookApiController(IBookService service) : ControllerBase
 {
     [HttpGet]
+    [OutputCache(PolicyName = Keys.BookListApiPolicy)]
     public async Task<ActionResult<List<BookDto>>> ListBooks([FromQuery] string? author, CancellationToken ct)
     {
         List<BookDto> books;
@@ -26,6 +28,7 @@ public class BookApiController(IBookService service) : ControllerBase
     }
     
     [HttpGet("{id:int}")]
+    [OutputCache(PolicyName = Keys.BookApiPolicy)]
     public async Task<ActionResult<BookDto>> Details([FromRoute] int id, CancellationToken ct)
     {
         try

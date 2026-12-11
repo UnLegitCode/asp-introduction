@@ -1,20 +1,19 @@
 ﻿using asp_lesson_introduction.Dtos;
 using asp_lesson_introduction.Mappers;
 using asp_lesson_introduction.Repositories;
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Caching.Hybrid;
 
 namespace asp_lesson_introduction.Services;
 
 public class BookService(
-    IBookRepository repository, HybridCache cache, ILogger<BookService> logger
+    IBookRepository repository, HybridCache cache,
+    ILogger<BookService> logger, IOutputCacheStore outputCacheStore
 ) : IBookService {
-    
-    private const string BookListKey = "book-list";
-    private const string BookKey = "book-";
     
     public async Task<List<BookDto>> ListBooks(CancellationToken ct)
     {
-        return await cache.GetOrCreateAsync(BookListKey, async cancellationToken =>
+        return await cache.GetOrCreateAsync(Keys.BookListKey, async cancellationToken =>
         {
             logger.LogInformation("Requesting book list from DB");
             
@@ -26,7 +25,7 @@ public class BookService(
 
     public async Task<BookDto> GetBookById(int id, CancellationToken ct)
     {
-        return await cache.GetOrCreateAsync(BookKey + id, async cancellationToken =>
+        return await cache.GetOrCreateAsync(Keys.BookKey + id, async cancellationToken =>
         {
             logger.LogInformation("Requesting book (Id={Id}) from DB", id);
             
@@ -49,7 +48,8 @@ public class BookService(
     {
         var book = await repository.Insert(dto.ToModel(), ct);
 
-        await cache.RemoveAsync(BookListKey, ct);
+        await cache.RemoveAsync(Keys.BookListKey, ct);
+        await outputCacheStore.EvictByTagAsync(Keys.BookListPolicyTag, ct);
         
         return book.ToDto();
     }
@@ -63,8 +63,9 @@ public class BookService(
             throw new KeyNotFoundException($"Book with id '{dto.Id}' not found");
         }
         
-        await cache.RemoveAsync(BookListKey, ct);
-        await cache.RemoveAsync(BookKey + dto.Id, ct);
+        await cache.RemoveAsync(Keys.BookListKey, ct);
+        await cache.RemoveAsync(Keys.BookKey + dto.Id, ct);
+        await outputCacheStore.EvictByTagAsync(Keys.BookListPolicyTag, ct);
         
         return book.ToDto();
     }
@@ -76,8 +77,9 @@ public class BookService(
             return false;
         }
 
-        await cache.RemoveAsync(BookListKey, ct);
-        await cache.RemoveAsync(BookKey + id, ct);
+        await cache.RemoveAsync(Keys.BookListKey, ct);
+        await cache.RemoveAsync(Keys.BookKey + id, ct);
+        await outputCacheStore.EvictByTagAsync(Keys.BookListPolicyTag, ct);
 
         return true;
     }

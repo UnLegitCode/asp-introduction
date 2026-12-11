@@ -1,3 +1,4 @@
+using asp_lesson_introduction;
 using asp_lesson_introduction.Db;
 using asp_lesson_introduction.Repositories;
 using asp_lesson_introduction.Services;
@@ -27,6 +28,38 @@ builder.Services.AddHybridCache(options =>
 builder.Services.AddScoped<IBookRepository, EfBookRepository>();
 builder.Services.AddScoped<IBookService, BookService>();
 
+builder.Services.AddOutputCache(options =>
+{
+    options.AddPolicy(Keys.BookListHtmlPolicy, policy =>
+    {
+        policy
+            .Expire(TimeSpan.FromMinutes(1))
+            .SetVaryByQuery("author")
+            .Tag(Keys.BookListPolicyTag, Keys.HtmlPolicyTag);
+    });
+    options.AddPolicy(Keys.BookListApiPolicy, policy =>
+    {
+        policy
+            .Expire(TimeSpan.FromSeconds(30))
+            .SetVaryByQuery("author")
+            .Tag(Keys.BookListPolicyTag, Keys.ApiPolicyTag);
+    });
+    options.AddPolicy(Keys.BookHtmlPolicy, policy =>
+    {
+        policy
+            .Expire(TimeSpan.FromMinutes(1))
+            .SetVaryByRouteValue("id")
+            .Tag(Keys.HtmlPolicyTag);
+    });
+    options.AddPolicy(Keys.BookApiPolicy, policy =>
+    {
+        policy
+            .Expire(TimeSpan.FromSeconds(30))
+            .SetVaryByRouteValue("id")
+            .Tag(Keys.ApiPolicyTag);
+    });
+});
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -36,6 +69,7 @@ using (var scope = app.Services.CreateScope())
     await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreatedAsync();
 }
 
+app.UseOutputCache();
 app.MapStaticAssets();
 app.MapControllers();
 
