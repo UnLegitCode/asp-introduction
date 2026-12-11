@@ -45,14 +45,18 @@ public class EfBookRepository(AppDbContext context) : IBookRepository
         }
     }
 
-    public async Task DeleteById(int id, CancellationToken ct)
+    public async Task<bool> DeleteById(int id, CancellationToken ct)
     {
         var book = await FindById(id, ct);
 
-        if (book is not null)
+        if (book is null)
         {
-            context.Books.Remove(book);
-            await context.SaveChangesAsync(ct);
+            return false;
         }
+
+        context.Books.Remove(book);
+        await context.SaveChangesAsync(ct);
+
+        return true;
     }
 }

@@ -66,8 +66,11 @@ public class BookApiController(IBookService service) : ControllerBase
     [HttpDelete("{id:int}/delete")]
     public async Task<ActionResult> DeleteBook([FromRoute] int id, CancellationToken ct)
     {
-        await service.DeleteBook(id, ct);
+        if (await service.DeleteBook(id, ct))
+        {
+            return NoContent();
+        }
         
-        return NoContent();
+        return NotFound();
     }
 }

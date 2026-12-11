@@ -14,5 +14,5 @@ public interface IBookRepository
     
     Task<Book?> Update(Book book, CancellationToken ct);
     
-    Task DeleteById(int id, CancellationToken ct);
+    Task<bool> DeleteById(int id, CancellationToken ct);
 }

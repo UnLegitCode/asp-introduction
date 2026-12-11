@@ -5,32 +5,51 @@ using Microsoft.Extensions.Caching.Hybrid;
 
 namespace asp_lesson_introduction.Services;
 
-public class BookService(IBookRepository repository, HybridCache cache) : IBookService
-{
+public class BookService(
+    IBookRepository repository, HybridCache cache, ILogger<BookService> logger
+) : IBookService {
+    
+    private const string BookListKey = "book-list";
+    private const string BookKey = "book-";
+    
     public async Task<List<BookDto>> ListBooks(CancellationToken ct)
     {
-        var books = await repository.FindAll(ct);
+        return await cache.GetOrCreateAsync(BookListKey, async cancellationToken =>
+        {
+            logger.LogInformation("Requesting book list from DB");
+            
+            var books = await repository.FindAll(cancellationToken);
 
-        return books.ToDto();
+            return books.ToDto(); 
+        }, cancellationToken: ct);
     }
 
     public async Task<BookDto> GetBookById(int id, CancellationToken ct)
     {
-        var book = await repository.FindById(id, ct);
+        return await cache.GetOrCreateAsync(BookKey + id, async cancellationToken =>
+        {
+            logger.LogInformation("Requesting book (Id={Id}) from DB", id);
+            
+            var book = await repository.FindById(id, cancellationToken);
 
-        return book is null ? throw new KeyNotFoundException($"Book with id '{id}' not found") : book.ToDto();
+            return book is null ? throw new KeyNotFoundException($"Book with id '{id}' not found") : book.ToDto();
+        }, cancellationToken: ct);
     }
 
     public async Task<List<BookDto>> ListAuthorBooks(string author, CancellationToken ct)
     {
-        var books = await repository.FindByAuthor(author, ct);
+        var bookList = await ListBooks(ct);
 
-        return books.ToDto();
+        return bookList
+            .Where(book => book.Author.Contains(author, StringComparison.OrdinalIgnoreCase))
+            .ToList();
     }
 
     public async Task<BookDto> CreateBook(BookCreateDto dto, CancellationToken ct)
     {
         var book = await repository.Insert(dto.ToModel(), ct);
+
+        await cache.RemoveAsync(BookListKey, ct);
         
         return book.ToDto();
     }
@@ -38,9 +57,28 @@ public class BookService(IBookRepository repository, HybridCache cache) : IBookS
     public async Task<BookDto> UpdateBook(BookDto dto, CancellationToken ct)
     {
         var book = await repository.Update(dto.ToModel(), ct);
+
+        if (book is null)
+        {
+            throw new KeyNotFoundException($"Book with id '{dto.Id}' not found");
+        }
         
-        return book?.ToDto() ?? throw new KeyNotFoundException($"Book with id '{dto.Id}' not found");
+        await cache.RemoveAsync(BookListKey, ct);
+        await cache.RemoveAsync(BookKey + dto.Id, ct);
+        
+        return book.ToDto();
     }
 
-    public async Task DeleteBook(int id, CancellationToken ct) => await repository.DeleteById(id, ct);
+    public async Task<bool> DeleteBook(int id, CancellationToken ct)
+    {
+        if (!await repository.DeleteById(id, ct))
+        {
+            return false;
+        }
+
+        await cache.RemoveAsync(BookListKey, ct);
+        await cache.RemoveAsync(BookKey + id, ct);
+
+        return true;
+    }
 }

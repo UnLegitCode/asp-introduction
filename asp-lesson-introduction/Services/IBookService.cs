@@ -14,5 +14,5 @@ public interface IBookService
     
     Task<BookDto> UpdateBook(BookDto dto, CancellationToken ct);
     
-    Task DeleteBook(int id, CancellationToken ct);
+    Task<bool> DeleteBook(int id, CancellationToken ct);
 }
