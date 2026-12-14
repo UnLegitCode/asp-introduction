@@ -1,4 +1,13 @@
 @urlBase = http://localhost:5080
 
-GET {{urlBase}}/
+### get token
+GET {{urlBase}}/login/Maxim?role=USER
+Accept: text/plain
+
+### get token claims
+GET {{urlBase}}/profile
 Accept: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiTWF4aW0iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJVU0VSIiwiZXhwIjoxNzk3MjcyMjUwLCJpc3MiOiJMZWFybmluZ0F1dGhTZXJ2aWNlIiwiYXVkIjoiTGVhcm5pbmdBdXRoQ2xpZW50In0.30LtEt6onjqjzzHOXO0V1BlujqkXjGwBrH05aCrVK1s
+
+
+
