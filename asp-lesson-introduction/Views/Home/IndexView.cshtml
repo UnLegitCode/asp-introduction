@@ -1,0 +1,21 @@
+﻿@model asp_lesson_introduction.Dto.UserDto
+
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Главная страница";
+}
+
+<header>
+    <nav>
+        <form asp-controller="Authentication" asp-action="Logout" style="display: inline">
+            <button type="submit">Выйти</button>
+        </form>
+    </nav>
+</header>
+
+<h1>Информация о пользователе:</h1>
+
+<p><strong>ID:</strong> @Model.Id</p>
+<p><strong>Имя:</strong> @Model.Username</p>
+<p><strong>Роль:</strong> @Model.Role</p>

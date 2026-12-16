@@ -1,0 +1,24 @@
+﻿@model asp_lesson_introduction.Dto.UserRegisterDto
+
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Регистрация";
+}
+
+<h1>Регистрация</h1>
+
+<form asp-controller="Authentication" asp-action="Register" method="post">
+    <div>
+        <label asp-for="Username">Введите логин:</label>
+        <input type="text" asp-for="Username" />
+    </div>
+    
+    <div>
+        <label asp-for="Password">Введите пароль:</label>
+        <input type="password" asp-for="Password" />
+    </div>
+    
+    <button type="submit">Зарегистрироваться</button>
+    <a asp-controller="Authentication" asp-action="LoginPage">Уже есть аккаунт? Войти</a>
+</form>

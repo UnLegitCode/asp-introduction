@@ -1,0 +1,35 @@
+﻿@model asp_lesson_introduction.Dto.UserLoginDto
+
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Вход";
+}
+
+<h1>Страница входа</h1>
+
+<form asp-controller="Authentication" asp-action="Login" method="post">
+    <div>
+        <input type="hidden" asp-for="ReturnUrl" />
+    </div>
+    
+    <div>
+        <label asp-for="Username">Введите логин:</label>
+        <input type="text" asp-for="Username" value="@Model.Username"/>
+    </div>
+
+    <div>
+        <label asp-for="Password">Введите пароль:</label>
+        <input type="password" asp-for="Password"/>
+    </div>
+
+    @if (Model.ErrorMessage is not null)
+    {
+        <div>
+            <p style="color: red; font-weight: bold">Ошибка: @Model.ErrorMessage</p>
+        </div>
+    }
+
+    <button type="submit">Войти</button>
+    <a asp-controller="Authentication" asp-action="RegisterPage">Регистрация</a>
+</form>
