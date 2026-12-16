@@ -29,15 +29,15 @@ public class AuthenticationController(IAuthenticationService service) : Controll
     }
 
     [HttpGet("login")]
-    public IActionResult LoginPage(string? returnUrl)
+    public IActionResult LoginPage()
     {
-        return View("LoginView", new UserLoginDto(
-            string.Empty, string.Empty, null, returnUrl
-        ));
+        return View("LoginView", new UserLoginDto( string.Empty, string.Empty, null));
     }
 
     [HttpPost("login")]
-    public async Task<IActionResult> Login([FromForm] UserLoginDto dto, CancellationToken ct) {
+    public async Task<IActionResult> Login(
+        [FromForm] UserLoginDto dto, [FromQuery] string? returnUrl, CancellationToken ct
+    ) {
         if (!ModelState.IsValid)
         {
             return View("LoginView", dto);
@@ -51,16 +51,11 @@ public class AuthenticationController(IAuthenticationService service) : Controll
         {
             return View(
                 "LoginView",
-                dto with
-                {
-                    Username = string.Empty,
-                    Password = string.Empty,
-                    ErrorMessage = "Неверный логин или пароль"
-                }
+                new UserLoginDto(string.Empty, string.Empty, "Неверный логин или пароль")
             );
         }
 
-        return Redirect(dto.ReturnUrl ?? "/");
+        return Redirect(returnUrl ?? "/");
     }
 
     [Authorize]

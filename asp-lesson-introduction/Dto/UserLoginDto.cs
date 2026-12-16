@@ -7,6 +7,5 @@ public record UserLoginDto(
     string Username,
     [Required]
     string Password,
-    string? ErrorMessage,
-    string? ReturnUrl
+    string? ErrorMessage
 );

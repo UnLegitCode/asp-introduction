@@ -4,15 +4,13 @@
 
 @{
     ViewData["Title"] = "Вход";
+    
+    var returnUrl = Context.Request.Query["ReturnUrl"].ToString();
 }
 
 <h1>Страница входа</h1>
 
-<form asp-controller="Authentication" asp-action="Login" method="post">
-    <div>
-        <input type="hidden" asp-for="ReturnUrl" />
-    </div>
-    
+<form asp-controller="Authentication" asp-action="Login" asp-route-returnUrl="@returnUrl" method="post">
     <div>
         <label asp-for="Username">Введите логин:</label>
         <input type="text" asp-for="Username" value="@Model.Username"/>
