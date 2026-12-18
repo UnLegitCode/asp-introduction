@@ -1,10 +1,11 @@
 ﻿using asp_lesson_introduction.Dtos;
 using asp_lesson_introduction.Services;
 using asp_lesson_introduction.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 
-namespace asp_lesson_introduction.Controllers;
+namespace asp_lesson_introduction.Controllers.Mvc;
 
 [Route("books")]
 public class BookController(IBookService service) : Controller

@@ -6,6 +6,7 @@ namespace asp_lesson_introduction.Db;
 public class AppDbContext(DbContextOptions options) : DbContext(options)
 {
     public DbSet<Book> Books { get; set; }
+    public DbSet<User> Users { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -27,6 +28,21 @@ public class AppDbContext(DbContextOptions options) : DbContext(options)
                 Id = 3,
                 Title = "Clean Architecture",
                 Author = "Robert Martin",
+            }
+        );
+        
+        modelBuilder
+            .Entity<User>()
+            .Property(e => e.Role)
+            .HasConversion<string>();
+
+        modelBuilder.Entity<User>().HasData(
+            new User
+            {
+                Id = 1,
+                Username = "admin",
+                Password = "admin", 
+                Role = UserRole.Admin
             }
         );
     }

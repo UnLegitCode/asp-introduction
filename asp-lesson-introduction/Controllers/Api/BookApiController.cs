@@ -1,12 +1,15 @@
 ﻿using asp_lesson_introduction.Dtos;
 using asp_lesson_introduction.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 
-namespace asp_lesson_introduction.Controllers;
+namespace asp_lesson_introduction.Controllers.Api;
 
 [ApiController]
 [Route("api/books")]
+[Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
 public class BookApiController(IBookService service) : ControllerBase
 {
     [HttpGet]
@@ -44,6 +47,7 @@ public class BookApiController(IBookService service) : ControllerBase
     }
     
     [HttpPost("create")]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult> CreateBook([FromBody] BookCreateDto dto, CancellationToken ct)
     {
         var book = await service.CreateBook(dto, ct);
@@ -52,6 +56,7 @@ public class BookApiController(IBookService service) : ControllerBase
     }
     
     [HttpPut("edit")]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<List<BookDto>>> UpdateBook(BookDto dto, CancellationToken ct)
     {
         try
@@ -66,6 +71,7 @@ public class BookApiController(IBookService service) : ControllerBase
         }
     }
     
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:int}/delete")]
     public async Task<ActionResult> DeleteBook([FromRoute] int id, CancellationToken ct)
     {
