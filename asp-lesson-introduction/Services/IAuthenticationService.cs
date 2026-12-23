@@ -6,5 +6,9 @@ public interface IAuthenticationService
 {
     Task<UserDto> RegisterUser(UserRegisterDto dto, CancellationToken ct);
 
-    Task<TokenDto> LoginUser(UserLoginDto dto, CancellationToken ct);
+    Task<TokenDto> GenerateAccessToken(UserLoginDto dto, CancellationToken ct);
+
+    Task ApplyCookieAuthentication(UserLoginDto dto, HttpContext context, CancellationToken ct);
+    
+    Task LogoutUser(HttpContext context, CancellationToken ct);
 }

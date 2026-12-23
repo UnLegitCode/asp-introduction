@@ -1,6 +1,7 @@
 ﻿using asp_lesson_introduction.Dtos;
 using asp_lesson_introduction.Services;
 using asp_lesson_introduction.ViewModels;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
@@ -8,6 +9,7 @@ using Microsoft.AspNetCore.OutputCaching;
 namespace asp_lesson_introduction.Controllers.Mvc;
 
 [Route("books")]
+[Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
 public class BookController(IBookService service) : Controller
 {
     [HttpGet]
@@ -45,12 +47,14 @@ public class BookController(IBookService service) : Controller
     }
 
     [HttpGet("create")]
+    [Authorize(Roles = "Admin")]
     public IActionResult CreatePage()
     {
         return View("BookCreateView", new BookCreateDto(string.Empty, string.Empty));
     }
 
     [HttpPost("create")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create([FromForm] BookCreateDto dto, CancellationToken ct)
     {
         if (!ModelState.IsValid)
@@ -64,6 +68,7 @@ public class BookController(IBookService service) : Controller
     }
     
     [HttpGet("{id:int}/edit")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> EditPage([FromRoute] int id, CancellationToken ct)
     {
         try
@@ -78,6 +83,7 @@ public class BookController(IBookService service) : Controller
     }
 
     [HttpPost("{id:int}/edit")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Edit([FromRoute] int id, [FromForm] BookDto dto, CancellationToken ct)
     {
         if (id != dto.Id)
@@ -101,6 +107,7 @@ public class BookController(IBookService service) : Controller
         }
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost("{id:int}/delete")]
     public async Task<IActionResult> Delete([FromRoute] int id, CancellationToken ct)
     {

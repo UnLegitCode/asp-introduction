@@ -2,14 +2,16 @@
 using asp_lesson_introduction.Dtos.User;
 using asp_lesson_introduction.Exceptions;
 using asp_lesson_introduction.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace asp_lesson_introduction.Controllers.Api;
 
+[Route("api")]
 [ApiController]
-[Route("api/auth")]
 public class AuthenticationApiController(IAuthenticationService service) : ControllerBase
 {
+    [AllowAnonymous]
     [HttpPost("register")]
     public async Task<IActionResult> Register(UserRegisterDto dto, CancellationToken ct)
     {
@@ -25,12 +27,13 @@ public class AuthenticationApiController(IAuthenticationService service) : Contr
         }
     }
     
+    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<IActionResult> Login(UserLoginDto dto, CancellationToken ct)
     {
         try
         {
-            var tokenDto = await service.LoginUser(dto, ct);
+            var tokenDto = await service.GenerateAccessToken(dto, ct);
 
             return Ok(tokenDto);
         }

@@ -6,6 +6,8 @@ using asp_lesson_introduction.Dtos.User;
 using asp_lesson_introduction.Exceptions;
 using asp_lesson_introduction.Mappers;
 using asp_lesson_introduction.Repositories;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
@@ -29,19 +31,9 @@ public class AuthenticationService(
         return user.ToDto();
     }
 
-    public async Task<TokenDto> LoginUser(UserLoginDto dto, CancellationToken ct)
+    public async Task<TokenDto> GenerateAccessToken(UserLoginDto dto, CancellationToken ct)
     {
-        var user = await userRepository.FindByUsername(dto.Username, ct);
-
-        if (user is null || user.Username != dto.Username)
-        {
-            throw new AuthenticationException("Invalid username or password");
-        }
-
-        List<Claim> claims = [
-            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new(ClaimTypes.Role, Enum.GetName(user.Role)!)
-        ];
+        var claims = await AuthenticateUser(dto, ct);
         var expiresAt = DateTime.UtcNow.AddMinutes(_jwtConfiguration.LifetimeMinutes);
         var token = new JwtSecurityToken(
             issuer: _jwtConfiguration.Issuer,
@@ -53,5 +45,36 @@ public class AuthenticationService(
         var encodedToken = new JwtSecurityTokenHandler().WriteToken(token);
         
         return new TokenDto(encodedToken, expiresAt);
+    }
+
+    public async Task ApplyCookieAuthentication(UserLoginDto dto, HttpContext context, CancellationToken ct)
+    {
+        var claims = await AuthenticateUser(dto, ct);
+        const string authenticationScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+        var identity = new ClaimsIdentity(claims, authenticationScheme);
+        var principal = new ClaimsPrincipal(identity);
+
+        await context.SignInAsync(authenticationScheme, principal);
+    }
+
+    public async Task LogoutUser(HttpContext context, CancellationToken ct)
+    {
+        await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+    }
+
+    private async Task<List<Claim>> AuthenticateUser(UserLoginDto dto, CancellationToken ct)
+    {
+        var user = await userRepository.FindByUsername(dto.Username, ct);
+
+        if (user is null || user.Password != dto.Password)
+        {
+            throw new AuthenticationException("Invalid username or password");
+        }
+
+        return [
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new Claim(ClaimTypes.Name, user.Username),
+            new Claim(ClaimTypes.Role, Enum.GetName(user.Role)!)
+        ];
     }
 }
