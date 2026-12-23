@@ -35,15 +35,5 @@ public class AppDbContext(DbContextOptions options) : DbContext(options)
             .Entity<User>()
             .Property(e => e.Role)
             .HasConversion<string>();
-
-        modelBuilder.Entity<User>().HasData(
-            new User
-            {
-                Id = 1,
-                Username = "admin",
-                Password = "admin", 
-                Role = UserRole.Admin
-            }
-        );
     }
 }

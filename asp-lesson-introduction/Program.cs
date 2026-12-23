@@ -3,6 +3,7 @@ using asp_lesson_introduction;
 using asp_lesson_introduction.Configurations;
 using asp_lesson_introduction.Db;
 using asp_lesson_introduction.Repositories;
+using asp_lesson_introduction.Security;
 using asp_lesson_introduction.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -36,6 +37,8 @@ builder.Services.AddScoped<IBookService, BookService>();
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
+
+builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
 
 builder.Services.AddOutputCache(options =>
 {
