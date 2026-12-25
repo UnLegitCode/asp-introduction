@@ -25,8 +25,6 @@ public class EfBookRepository(AppDbContext context) : IBookRepository
         await context.Books.AddAsync(book, ct);
         await context.SaveChangesAsync(ct);
         
-        context.Update(book);
-        
         return book;
     }
 
