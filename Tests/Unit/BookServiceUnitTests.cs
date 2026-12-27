@@ -122,7 +122,8 @@ public sealed class BookServiceUnitTests : IDisposable
                     book => book.Id == 0 && book.Title == bookCreateDto.Title && book.Author == bookCreateDto.Author
                 ), Ct
             ))
-            .ReturnsAsync(savedBook);
+            .ReturnsAsync(savedBook)
+            .Verifiable(Times.Once);
         
         Assert.Empty(await _bookService.ListBooks(Ct));
         
@@ -131,9 +132,7 @@ public sealed class BookServiceUnitTests : IDisposable
         Assert.Equal(expected, result);
         Assert.Equal(expected, Assert.Single(await _bookService.ListBooks(Ct)));
         
-        _bookRepository.Verify(repository => repository.Insert(It.Is<Book>(
-            book => book.Id == 0 && book.Title == bookCreateDto.Title && book.Author == bookCreateDto.Author
-        ), Ct), Times.Once);
+        _bookRepository.Verify();
         _outputCacheStore.Verify(store => store.EvictByTagAsync(Keys.BookListPolicyTag, Ct), Times.Once);
     }
 
