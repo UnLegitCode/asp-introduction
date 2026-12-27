@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.OutputCaching;
 namespace asp_lesson_introduction.Controllers.Mvc;
 
 [Route("books")]
-[Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
+[Authorize(AuthenticationSchemes = Keys.MvcAuthenticationScheme)]
 public class BookController(IBookService service) : Controller
 {
     [HttpGet]

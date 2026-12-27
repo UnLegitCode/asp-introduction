@@ -136,5 +136,67 @@ public sealed class BookServiceUnitTests : IDisposable
         _outputCacheStore.Verify(store => store.EvictByTagAsync(Keys.BookListPolicyTag, Ct), Times.Once);
     }
 
+    [Fact]
+    public async Task UpdateBook_UpdatesBookAndInvalidatesCaches()
+    {
+        var original = new Book { Id = 1, Author = "John Doe", Title = "Original Book" };
+        var updated = new Book { Id = original.Id, Author = original.Author, Title = "Updated Book" };
+        
+        _bookRepository
+            .Setup(repository => repository.Update(It.Is<Book>(
+                book => book.Id == updated.Id && book.Author == updated.Author && book.Title == updated.Title
+            ), Ct))
+            .ReturnsAsync(updated);
+        _bookRepository
+            .SetupSequence(repository => repository.FindById(original.Id, Ct))
+            .ReturnsAsync(original)
+            .ReturnsAsync(updated);
+        
+        Assert.Equal(original.Title, (await _bookService.GetBookById(original.Id, Ct)).Title);
+        
+        var expected = updated.ToDto();
+        
+        Assert.Equal(expected, await _bookService.UpdateBook(updated.ToDto(), Ct));
+        Assert.Equal(updated.Title, (await _bookService.GetBookById(original.Id, Ct)).Title);
+        
+        _outputCacheStore.Verify(store => store.EvictByTagAsync(Keys.BookListPolicyTag, Ct), Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateBook_MissingBookThrows()
+    {
+        _bookRepository
+            .Setup(repository => repository.Update(It.IsAny<Book>(), Ct))
+            .ReturnsAsync((Book?) null);
+
+        await Assert.ThrowsAsync<KeyNotFoundException>(() => _bookService.UpdateBook(new BookDto(1, "", ""), Ct));
+        _outputCacheStore.VerifyNoOtherCalls();
+    }
+    
+    [Fact]
+    public async Task DeleteBook_DeletesBookAndInvalidatesCaches()
+    {
+        const int bookId = 1;
+        _bookRepository
+            .Setup(repository => repository.DeleteById(bookId, Ct))
+            .ReturnsAsync(true);
+
+        Assert.True(await _bookService.DeleteBook(bookId, Ct));
+        
+        _bookRepository.Verify(repository => repository.DeleteById(bookId, Ct), Times.Once);
+        _outputCacheStore.Verify(store => store.EvictByTagAsync(Keys.BookListPolicyTag, Ct), Times.Once);
+    }
+    
+    [Fact]
+    public async Task DeleteBook_MissingBookReturnsFalse()
+    {
+        const int bookId = 1;
+        _bookRepository.Setup(repository => repository.DeleteById(bookId, Ct)).ReturnsAsync(false);
+        
+        Assert.False(await _bookService.DeleteBook(bookId, Ct));
+        
+        _outputCacheStore.VerifyNoOtherCalls();
+    }
+
     public void Dispose() => _serviceProvider.Dispose();
 }

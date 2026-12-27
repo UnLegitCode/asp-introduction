@@ -1,11 +1,12 @@
 ﻿using System.Security.Authentication;
 using asp_lesson_introduction.Dtos.User;
 using asp_lesson_introduction.Exceptions;
-using asp_lesson_introduction.Services;
 using asp_lesson_introduction.ViewModels;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using IAuthenticationService = asp_lesson_introduction.Services.IAuthenticationService;
 
 namespace asp_lesson_introduction.Controllers.Mvc;
 
@@ -67,8 +68,10 @@ public class AuthenticationController(IAuthenticationService service) : Controll
 
         try
         {
-            await service.ApplyCookieAuthentication(new UserLoginDto(dto.Username, dto.Password), HttpContext, ct);
-
+            var principal = await service.GenerateMvcAuthenticationPrincipal(new UserLoginDto(dto.Username, dto.Password), ct);
+            
+            await HttpContext.SignInAsync(Keys.MvcAuthenticationScheme, principal);
+        
             if (returnUrl is not null)
             {
                 return Redirect(returnUrl);
@@ -94,10 +97,10 @@ public class AuthenticationController(IAuthenticationService service) : Controll
     }
 
     [HttpPost("logout")]
-    [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
+    [Authorize(AuthenticationSchemes = Keys.MvcAuthenticationScheme)]
     public async Task<IActionResult> Logout(CancellationToken ct)
     {
-        await service.LogoutUser(HttpContext, ct);
+        await HttpContext.SignOutAsync(Keys.MvcAuthenticationScheme);
         
         return RedirectToAction("LoginPage");
     }

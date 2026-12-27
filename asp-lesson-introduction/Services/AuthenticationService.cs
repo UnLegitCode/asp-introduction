@@ -48,22 +48,15 @@ public class AuthenticationService(
         return new TokenDto(encodedToken, expiresAt);
     }
 
-    public async Task ApplyCookieAuthentication(UserLoginDto dto, HttpContext context, CancellationToken ct)
+    public async Task<ClaimsPrincipal> GenerateMvcAuthenticationPrincipal(UserLoginDto dto, CancellationToken ct)
     {
         var claims = await AuthenticateUser(dto, ct);
-        const string authenticationScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-        var identity = new ClaimsIdentity(claims, authenticationScheme);
-        var principal = new ClaimsPrincipal(identity);
+        var identity = new ClaimsIdentity(claims, Keys.MvcAuthenticationScheme);
 
-        await context.SignInAsync(authenticationScheme, principal);
+        return new ClaimsPrincipal(identity);
     }
-
-    public async Task LogoutUser(HttpContext context, CancellationToken ct)
-    {
-        await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-    }
-
-    private async Task<List<Claim>> AuthenticateUser(UserLoginDto dto, CancellationToken ct)
+    
+    public async Task<List<Claim>> AuthenticateUser(UserLoginDto dto, CancellationToken ct)
     {
         var user = await userRepository.FindByUsername(dto.Username, ct);
 

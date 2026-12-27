@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+
 namespace asp_lesson_introduction;
 
 public static class Keys
@@ -13,4 +15,6 @@ public static class Keys
     public const string BookListPolicyTag = "book-list";
     public const string HtmlPolicyTag = "html";
     public const string ApiPolicyTag = "api";
+
+    public const string MvcAuthenticationScheme = CookieAuthenticationDefaults.AuthenticationScheme;
 }
