@@ -10,27 +10,6 @@ public class AppDbContext(DbContextOptions options) : DbContext(options)
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<Book>().HasData(
-            new Book
-            {
-                Id = 1,
-                Title = "The Dark Knight",
-                Author = "J.R.R. Tolkien",
-            },
-            new Book
-            {
-                Id = 2,
-                Title = "Clean Code",
-                Author = "Robert Martin",
-            },
-            new Book
-            {
-                Id = 3,
-                Title = "Clean Architecture",
-                Author = "Robert Martin",
-            }
-        );
-        
         modelBuilder
             .Entity<User>()
             .Property(e => e.Role)

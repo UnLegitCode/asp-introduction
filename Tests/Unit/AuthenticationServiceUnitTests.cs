@@ -178,9 +178,9 @@ public class AuthenticationServiceUnitTests
             ClockSkew = TimeSpan.Zero
         }, out _);
         
-        Assert.Equal(user.Id, int.Parse(principal.FindFirstValue(ClaimTypes.NameIdentifier)!));
-        Assert.Equal(user.Username, principal.FindFirstValue(ClaimTypes.Name)!);
-        Assert.Equal(Enum.GetName(user.Role), principal.FindFirstValue(ClaimTypes.Role)!);
+        Assert.Equal(user.Id, int.Parse(principal.FindFirstValue(ClaimTypes.NameIdentifier)));
+        Assert.Equal(user.Username, principal.FindFirstValue(ClaimTypes.Name));
+        Assert.Equal(Enum.GetName(user.Role), principal.FindFirstValue(ClaimTypes.Role));
         Assert.InRange(
             result.ExpiresAt,
             DateTime.UtcNow.AddMinutes(_jwtConfiguration.LifetimeMinutes - 1),
@@ -208,8 +208,8 @@ public class AuthenticationServiceUnitTests
         
         var principal = await _authenticationService.GenerateMvcAuthenticationPrincipal(new UserLoginDto("", ""), Ct);
         
-        Assert.Equal(user.Id, int.Parse(principal.FindFirstValue(ClaimTypes.NameIdentifier)!));
-        Assert.Equal(user.Username, principal.FindFirstValue(ClaimTypes.Name)!);
-        Assert.Equal(Enum.GetName(user.Role), principal.FindFirstValue(ClaimTypes.Role)!);
+        Assert.Equal(user.Id, int.Parse(principal.FindFirstValue(ClaimTypes.NameIdentifier)));
+        Assert.Equal(user.Username, principal.FindFirstValue(ClaimTypes.Name));
+        Assert.Equal(Enum.GetName(user.Role), principal.FindFirstValue(ClaimTypes.Role));
     }
 }
